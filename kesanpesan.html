@@ -262,145 +262,79 @@ id="listPesan">
 <div id="toast"></div>
 
 <script>
+// Load informasi dasar
+document.getElementById("tuanRumah").innerText = localStorage.getItem("tuanRumah") || "Menunggu Sekretaris";
+document.getElementById("tanggalReuni").innerText = localStorage.getItem("tanggalReuni") || "Menunggu Sekretaris";
+document.getElementById("keteranganReuni").innerText = localStorage.getItem("keteranganReuni") || "Menunggu Sekretaris";
 
-document.getElementById("tuanRumah").innerText =
-localStorage.getItem("tuanRumah")
-|| "Menunggu Sekretaris";
+// Load pesan yang sudah tersimpan saat halaman dibuka
+let listPesan = JSON.parse(localStorage.getItem("dataPesan") || "[]");
+renderPesan();
 
-document.getElementById("tanggalReuni").innerText =
-localStorage.getItem("tanggalReuni")
-|| "Menunggu Sekretaris";
-
-document.getElementById("keteranganReuni").innerText =
-localStorage.getItem("keteranganReuni")
-|| "Menunggu Sekretaris";
-
-function toast(teks){
-
-let t =
-document.getElementById("toast");
-
-t.innerHTML = teks;
-t.style.opacity = "1";
-
-setTimeout(()=>{
-t.style.opacity = "0";
-},2500);
-
+function toast(teks) {
+    let t = document.getElementById("toast");
+    t.innerHTML = teks;
+    t.style.opacity = "1";
+    setTimeout(() => { t.style.opacity = "0"; }, 2500);
 }
 
-function kirimPesan(){
-
-let nama =
-document.getElementById("nama").value.trim();
-
-let pesan =
-document.getElementById("pesan").value.trim();
-
-if(!nama || !pesan){
-
-toast("⚠️ Lengkapi data");
-
-return;
-
+function renderPesan() {
+    const listElement = document.getElementById("listPesan");
+    listElement.innerHTML = "";
+    
+    listPesan.forEach((item, index) => {
+        let card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+            <div class="nama">👤 ${item.nama}</div>
+            <div class="pesan">${item.pesan}</div>
+            <div class="sisa">Sisa Edit: <span>${item.editSisa}</span>x</div>
+            <button class="edit-btn" onclick="editPesan(${index})">✏️ Edit</button>
+            <button class="hapus-btn" onclick="hapusPesan(${index})">🗑️ Hapus</button>
+        `;
+        listElement.prepend(card);
+    });
 }
 
-let editSisa = 3;
+function kirimPesan() {
+    let nama = document.getElementById("nama").value.trim();
+    let pesan = document.getElementById("pesan").value.trim();
 
-let card =
-document.createElement("div");
+    if (!nama || !pesan) {
+        toast("⚠️ Lengkapi data");
+        return;
+    }
 
-card.className = "card";
-
-card.innerHTML = `
-
-<div class="nama">
-👤 ${nama}
-</div>
-
-<div class="pesan">
-${pesan}
-</div>
-
-<div class="sisa">
-Sisa Edit: <span>3</span>x
-</div>
-
-<button class="edit-btn">
-✏️ Edit
-</button>
-
-<button class="hapus-btn">
-🗑️ Hapus
-</button>
-
-`;
-
-card.querySelector(".edit-btn")
-.onclick = function(){
-
-if(editSisa <= 0){
-
-toast("❌ Batas edit habis");
-
-return;
-
+    listPesan.push({ nama, pesan, editSisa: 3 });
+    localStorage.setItem("dataPesan", JSON.stringify(listPesan));
+    
+    document.getElementById("nama").value = "";
+    document.getElementById("pesan").value = "";
+    
+    renderPesan();
+    toast("✅ Kesan & pesan terkirim");
 }
 
-let pesanBox =
-card.querySelector(".pesan");
-
-let isi =
-pesanBox.innerText;
-
-pesanBox.innerHTML =
-`<textarea class="editArea">${isi}</textarea>`;
-
-let area =
-pesanBox.querySelector("textarea");
-
-area.focus();
-
-area.onblur = function(){
-
-pesanBox.innerHTML =
-area.value;
-
-editSisa--;
-
-card.querySelector(".sisa span")
-.innerText = editSisa;
-
-toast("✏️ Berhasil diperbarui");
-
-};
-
-};
-
-card.querySelector(".hapus-btn")
-.onclick = function(){
-
-card.remove();
-
-toast("🗑️ Pesan dihapus");
-
-};
-
-document
-.getElementById("listPesan")
-.prepend(card);
-
-document
-.getElementById("nama").value = "";
-
-document
-.getElementById("pesan").value = "";
-
-toast("✅ Kesan & pesan terkirim");
-
+function hapusPesan(index) {
+    listPesan.splice(index, 1);
+    localStorage.setItem("dataPesan", JSON.stringify(listPesan));
+    renderPesan();
+    toast("🗑️ Pesan dihapus");
 }
 
+function editPesan(index) {
+    if (listPesan[index].editSisa <= 0) {
+        toast("❌ Batas edit habis");
+        return;
+    }
+    
+    let baru = prompt("Edit pesan Anda:", listPesan[index].pesan);
+    if (baru !== null && baru.trim() !== "") {
+        listPesan[index].pesan = baru;
+        listPesan[index].editSisa--;
+        localStorage.setItem("dataPesan", JSON.stringify(listPesan));
+        renderPesan();
+        toast("✏️ Berhasil diperbarui");
+    }
+}
 </script>
-
-</body>
-</html>
